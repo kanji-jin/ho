@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>패션왕 윤동하</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="패션왕 윤동하">
+<meta name="theme-color" content="#fdfcf8">
+<meta name="claude:search" content="휴대폰용 3D 옷 입히기(코디) 게임. 머리, 상의, 겉옷, 하의, 신발, 모자, 목, 안경, 소품을 처음부터 전부 골라 입히고 색과 무늬를 바꾼다. 3D 런웨이를 걸어 끝에서 과장된 만화풍 포즈를 세 번 끊어 보여 주고(포즈는 직접 고르거나 랜덤, 노래 여섯 곡 중 하나가 랜덤으로 나온다) 심사위원 세 명이 창의성·간지력·센스를 100점 만점으로 매기고 심사평을 한마디씩 남긴다. 런웨이에 나간 코디와 점수는 도감에 사진으로 모인다.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gothic+A1:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:light;--red:#e2382a;--blue:#1f6fae;--yel:#ffd32a;--navy:#22214f;--wood:#3b261b;--cream:#fbf7f0;--sand:#efe8dc}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overscroll-behavior:none}
+body{background:var(--wood);color:var(--navy);font:700 15px/1.4 'Gothic A1',sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.big{font-family:'Black Han Sans',sans-serif;font-weight:400}
+[hidden]{display:none!important}
+.pop{animation:pop .42s cubic-bezier(.2,1.4,.4,1)}@keyframes pop{0%{transform:scale(.86)}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{height:100vh;height:100dvh;display:grid;grid-template-rows:minmax(0,1fr) auto;max-width:480px;margin:auto}
+#stage{position:relative;overflow:hidden;background:var(--wood);margin-bottom:-18px}
+#scene,#doll{position:absolute;inset:0;width:100%;height:100%;transition:opacity .6s}
+#doll{filter:drop-shadow(0 6px 5px #0005)}
+#room{position:absolute;inset:0;opacity:0;transition:opacity .6s;touch-action:none;cursor:grab}
+#room canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block}
+.posing #side,.posing #tl{display:none}
+.on #room{opacity:1}.on #scene,.on #doll{opacity:0;pointer-events:none}
+#tl{position:absolute;left:10px;top:max(12px,env(safe-area-inset-top));display:grid;justify-items:start;gap:7px}
+#bookb{height:44px;padding:0 13px;display:flex;align-items:center;gap:6px;border-radius:14px;background:var(--yel);font:400 18px/1 'Black Han Sans','Gothic A1',sans-serif;box-shadow:0 2px 6px #2a150a3d;transition:transform .12s}#bookb:active{transform:scale(.93)}#bookb b{min-width:24px;height:24px;padding:0 6px;border-radius:12px;background:var(--navy);color:#fff;font:800 13px/25px 'Gothic A1',sans-serif;text-align:center}
+#best{margin:0;padding:7px 13px;border-radius:20px;background:#22150ec9;color:#fff3df;font-size:14px;pointer-events:none}
+#best b{font:400 18px/1 'Black Han Sans','Gothic A1',sans-serif;color:var(--yel)}
+#side{position:absolute;right:10px;top:max(12px,env(safe-area-inset-top));display:grid;gap:7px}
+#side button{width:64px;height:44px;padding:0;white-space:nowrap;border-radius:14px;background:#fffaf2e8;font-size:13px;box-shadow:0 2px 6px #2a150a3d;transition:transform .12s}
+#side button:active{transform:scale(.93)}
+#side button:disabled{opacity:.4}
+</style>
+<div id="app">
+<div id="stage">
+<svg id="scene" viewBox="0 0 400 500" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+<svg id="doll" viewBox="0 0 400 860" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
+<div id="room" role="img" aria-label="옷을 입은 3D 캐릭터"></div>
+<div id="tl"><button id="bookb">도감<b id="bookn" hidden></b></button><p id="best" hidden></p></div>
+<div id="side"><button id="zoom">얼굴</button><button id="undo">되돌리기</button><button id="rand">랜덤</button><button id="save">저장</button></div>
+</div>
+
+<style>
+#panel{position:relative;background:var(--cream);border-radius:20px 20px 0 0;overflow:hidden;padding:0 0 max(10px,env(safe-area-inset-bottom));display:flex;flex-direction:column;box-shadow:0 -6px 22px #2a150a59}
+.row{display:flex;gap:8px;overflow-x:auto;padding:0 12px;scrollbar-width:none;overscroll-behavior-x:contain}.row::-webkit-scrollbar{display:none}
+.row>*{flex:none}
+#tabs{gap:0;background:var(--navy);color:#fff;padding:0 8px}
+#tabs button{height:46px;padding:3px 13px 0;background:none;border-bottom:4px solid #0000;font-size:16px;color:#ffffffc4}
+#tabs [aria-selected=true]{color:var(--yel);border-color:var(--yel)}
+#items{display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,81px);grid-auto-columns:82px;gap:6px;padding-block:9px 7px;align-content:start}
+#items button{padding:4px 1px 3px;border-radius:14px;background:#fff;font-size:13px;line-height:1.15;letter-spacing:-.04em;border:3px solid #fff;box-shadow:0 1px 4px #4a2b1424;white-space:nowrap;overflow:hidden;transition:transform .12s}
+#items button:active{transform:scale(.94)}
+#items [aria-pressed=true]{border-color:var(--red)}
+#items button>svg{display:block;width:100%;height:54px}
+#items p{grid-row:1/3;width:calc(100vw - 24px);max-width:396px;margin:auto;padding:0 14px;font-weight:500;text-align:center;color:#6d6257}
+#cols{min-height:44px;align-items:center;gap:2px}
+#cols button{width:44px;height:44px;background:none;padding:5px;border-radius:50%}
+#cols i{display:block;width:100%;height:100%;border-radius:50%;border:1px solid #00000026;box-shadow:inset 0 -5px 8px #00000024,inset 0 4px 6px #ffffff52}
+#cols [aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--red)}
+#pats{padding-block:4px 8px;min-height:56px}
+#pats button{height:44px;padding:0 15px;border-radius:22px;background:var(--sand)}
+#pats [aria-pressed=true]{background:var(--navy);color:#fff}
+#act{padding:0 12px;display:grid;grid-template-columns:1fr 1.45fr;gap:8px}
+#posb{height:52px;border-radius:16px;font:400 19px/1 'Black Han Sans','Gothic A1',sans-serif;background:var(--navy);color:#fff;box-shadow:inset 0 -4px 0 #0f0e2c;transition:transform .1s;white-space:nowrap}
+#posb:active{transform:translateY(2px);box-shadow:inset 0 -2px 0 #0f0e2c}#posb:disabled{opacity:.45}
+#done{white-space:nowrap;height:52px;border-radius:16px;font:400 21px/1 'Black Han Sans','Gothic A1',sans-serif;background:var(--yel);box-shadow:inset 0 -4px 0 #d99b0a;transition:transform .1s}
+#done:active{transform:translateY(2px);box-shadow:inset 0 -2px 0 #d99b0a}
+/* 포즈 정하기 */
+.posing #tabs,.posing #items,.posing #cols,.posing #pats{display:none}
+#posep{display:none;height:330px;flex-direction:column}.posing #posep{display:flex}
+#slots{display:grid;grid-template-columns:repeat(3,1fr);background:var(--navy);color:#fff}
+#slots button{height:46px;padding:3px 2px 0;background:none;border-bottom:4px solid #0000;font-size:15px;letter-spacing:-.05em;color:#ffffffc4;white-space:nowrap;overflow:hidden}
+#slots b{display:inline-block;width:20px;height:20px;margin-right:5px;border-radius:50%;background:#ffffff2e;font-size:13px;line-height:21px;letter-spacing:0}
+#slots [aria-selected=true]{color:var(--yel);border-color:var(--yel)}#slots [aria-selected=true] b{background:var(--yel);color:var(--navy)}
+#poses{display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,103px);grid-auto-columns:88px;gap:6px;padding-block:9px 7px;align-content:start;flex:1}
+#poses button{position:relative;padding:0;border-radius:14px;background:#fff;font-size:13px;line-height:1.15;letter-spacing:-.05em;border:3px solid #fff;box-shadow:0 1px 4px #4a2b1424;white-space:nowrap;overflow:hidden;transition:transform .12s}
+#poses button:active{transform:scale(.94)}#poses [aria-pressed=true]{border-color:var(--red)}
+#poses span{display:block;height:79px;margin-bottom:3px;border-radius:11px;background:#f4ede2;overflow:hidden}#poses canvas,#poses svg{display:block;width:100%;height:100%}
+#pact{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 12px 8px}
+#pact button{height:44px;border-radius:22px;background:var(--sand)}#pact button:disabled{opacity:.45}
+</style>
+<div id="panel">
+<div id="tabs" class="row" role="tablist"></div>
+<div id="items" class="row"></div>
+<div id="cols" class="row"></div>
+<div id="pats" class="row"></div>
+<div id="posep"><div id="slots" role="tablist"></div><div id="poses" class="row"></div><div id="pact"><button id="flip">좌우 바꾸기</button><button id="allr">전부 랜덤</button></div></div>
+<div id="act"><button id="posb" disabled>포즈 정하기</button><button id="done">런웨이로 나가기</button></div>
+</div>
+</div>
+
+<style>
+#run{position:fixed;inset:0;max-width:480px;margin:auto;background:#05040c;color:#fff;overflow:hidden}
+#gl{position:absolute;inset:0;touch-action:manipulation}#gl canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block}
+#wait{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:12px;pointer-events:none}#wait i{width:13px;height:13px;border-radius:50%;background:var(--yel);animation:dot 1s infinite ease-in-out}#wait i:nth-child(2){animation-delay:.16s}#wait i:nth-child(3){animation-delay:.32s}@keyframes dot{0%,70%,100%{transform:scale(.55);opacity:.4}35%{transform:none;opacity:1}}
+#skip{position:absolute;right:12px;top:max(12px,env(safe-area-inset-top));height:44px;padding:0 15px;border-radius:14px;background:#0c0a1a8c;font-size:14px;z-index:2}
+#say{position:absolute;left:14px;right:14px;bottom:max(26px,calc(env(safe-area-inset-bottom) + 12px));padding:15px 18px 17px;border-radius:20px;background:var(--cream);color:var(--navy);box-shadow:0 8px 28px #0008;transform-origin:50% 0;pointer-events:none}
+#say::before{content:"";position:absolute;left:50%;top:-11px;width:24px;height:24px;margin-left:-12px;background:inherit;border-radius:5px;transform:rotate(45deg)}
+#say div{position:relative;display:flex;align-items:baseline;gap:8px}#say b{font:400 21px/1.1 'Black Han Sans','Gothic A1',sans-serif}#say span{font-size:14px;color:#6d6257}
+#say i{margin-left:auto;font:400 27px/1 'Black Han Sans','Gothic A1',sans-serif}#say p{position:relative;margin:7px 0 0;font-size:18px;line-height:1.42;font-weight:800;letter-spacing:-.02em;word-break:keep-all;text-wrap:balance}
+#say::after{content:"";position:absolute;right:16px;bottom:13px;border:7px solid #0000;border-top:10px solid #22214f80;border-bottom:0;animation:nx .9s infinite ease-in-out}@keyframes nx{50%{transform:translateY(4px)}}
+#say .hi{color:#c9281b}#say .mid{color:var(--navy)}#say .lo{color:#2b69a8}
+#bar{position:absolute;left:0;right:0;bottom:0;padding:16px 14px max(14px,env(safe-area-inset-bottom));border-radius:22px 22px 0 0;background:#0f0d24eb}
+#tot{margin:0 4px 10px;display:flex;align-items:baseline;gap:8px;font-size:17px;color:#d5d2ec}#tot b{font-size:60px;line-height:.95;color:#fff}
+#tot em{align-self:center;margin-left:auto;padding:6px 12px 5px;border-radius:14px;background:var(--red);color:#fff;font:400 16px/1.1 'Black Han Sans','Gothic A1',sans-serif}
+#rv{list-style:none;margin:0 0 12px;padding:0}#rv li{display:grid;grid-template-columns:54px 42px 1fr;align-items:center;gap:4px;padding:8px 4px;border-top:1px solid #ffffff24;font-size:14px}
+#rv b{font-weight:800;white-space:nowrap}#rv i{font:400 22px/1 'Black Han Sans','Gothic A1',sans-serif}#rv p{margin:0;font-weight:500;line-height:1.38;color:#e6e4f4;word-break:keep-all}
+#rv .hi{color:var(--yel)}#rv .mid{color:#fff}#rv .lo{color:#8fc0f5}
+#rb{display:grid;grid-template-columns:1fr 1.5fr;gap:8px}
+#rb button{height:54px;border-radius:16px;background:#ffffff2b;font:400 19px/1 'Black Han Sans','Gothic A1',sans-serif}#rb #bk{background:var(--yel);color:var(--navy)}
+</style>
+<section id="run" hidden><button id="skip">건너뛰기</button>
+<div id="gl" role="img" aria-label="3D 런웨이 무대"></div>
+<div id="wait" role="status" aria-label="런웨이 준비 중" hidden><i></i><i></i><i></i></div>
+<div id="say" aria-live="polite" hidden></div>
+<div id="bar" hidden><p id="tot"></p><ul id="rv"></ul><div id="rb"><button id="re">다시 보기</button><button id="bk">옷장으로</button></div></div></section>
+<style>
+#book{position:fixed;inset:0;max-width:480px;margin:auto;display:flex;flex-direction:column;background:var(--cream);color:var(--navy);z-index:3}
+#bhead{display:flex;align-items:center;gap:10px;padding:max(10px,env(safe-area-inset-top)) 12px 10px;background:var(--navy);color:#fff}
+#bhead h2{margin:0 0 0 2px;font:400 25px/1 'Black Han Sans','Gothic A1',sans-serif}#bcount{color:#ffffffb8;font-size:14px;white-space:nowrap}
+#bhead>button,#dhead button{height:44px;padding:0 14px;border-radius:14px;background:#ffffff24;color:#fff;font-size:14px}
+#bsort{display:flex;margin-left:auto;padding:3px;border-radius:14px;background:#ffffff1c}#bsort button{height:38px;padding:0 11px;border-radius:11px;background:none;color:#ffffffc4;font-size:13px}#bsort [aria-pressed=true]{background:var(--yel);color:var(--navy)}#bsort[hidden]+#bx{margin-left:auto}
+#cards{flex:1;overflow-y:auto;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(3,1fr);gap:9px;align-content:start;padding:12px 12px max(20px,env(safe-area-inset-bottom))}
+#cards button{position:relative;padding:4px 4px 0;border-radius:14px;background:#fff;box-shadow:0 1px 5px #4a2b1430;text-align:left;transition:transform .12s}#cards button:active{transform:scale(.96)}
+.ph{display:block;aspect-ratio:3/4;border-radius:11px;overflow:hidden;background:#cfd2e8}.hi .ph{background:#ffd04a}.mid .ph{background:#bfdfe4}.ph img,.ph svg{display:block;width:100%;height:100%;object-fit:cover}
+#cards i{position:absolute;left:9px;top:9px;padding:3px 7px 2px;border-radius:9px;background:#22214fd0;color:#fff;font:800 11.5px/1.2 'Gothic A1',sans-serif}
+#cards b{display:block;padding:5px 4px 6px;font:400 27px/1 'Black Han Sans','Gothic A1',sans-serif;text-align:center}#cards small{margin-left:2px;font:700 13px/1 'Gothic A1',sans-serif}
+#book .hi>b,#drv .hi,.hi>div b{color:#c9281b}#book .lo>b,#drv .lo,.lo>div b{color:#2b69a8}
+#cards p{grid-column:1/4;margin:34vh auto 0;text-align:center;font-weight:700;font-size:17px;line-height:1.5;color:#6d6257}
+#detail{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--cream)}
+#dhead{padding:max(10px,env(safe-area-inset-top)) 12px 10px;background:var(--navy)}
+#dbody{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:14px 14px 18px}
+#dtop{display:grid;grid-template-columns:44% 1fr;gap:16px;align-items:center}#dtop .ph{border-radius:16px;box-shadow:0 2px 9px #4a2b1433}
+#dtop em{display:block;font:400 21px/1.1 'Black Han Sans','Gothic A1',sans-serif}#dtop time{display:block;margin-top:5px;font-size:14px;font-weight:500;color:#6d6257}#dtop p{margin:16px 0 0;font-size:16px;color:#6d6257;white-space:nowrap}#dtop p b{margin-right:7px;font:400 66px/.95 'Black Han Sans','Gothic A1',sans-serif}
+#drv,#dit{list-style:none;margin:14px 0 0;padding:0}#drv li{display:grid;grid-template-columns:54px 44px 1fr;align-items:center;gap:4px;padding:11px 2px;border-top:1px solid #22214f1f;font-size:15px}#drv b{font-weight:800;white-space:nowrap}#drv i{font:400 24px/1 'Black Han Sans','Gothic A1',sans-serif}#drv p{margin:0;font-weight:500;line-height:1.4;word-break:keep-all}
+#dit{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:6px}#dit li{padding:9px 11px;border-radius:12px;background:#fff;font-size:14px;line-height:1.3;word-break:keep-all}#dit span{display:block;margin-bottom:1px;font-size:12px;font-weight:500;color:#7a6f63}
+#dact{display:grid;grid-template-columns:.8fr 1fr 1.15fr;gap:8px;padding:10px 12px max(12px,env(safe-area-inset-bottom));box-shadow:0 -3px 14px #4a2b141c}#dact button{height:52px;padding:0 4px;border-radius:16px;background:var(--sand);font:400 17px/1.15 'Black Han Sans','Gothic A1',sans-serif;word-break:keep-all}#dact #ddel{font:700 14px/1.2 'Gothic A1',sans-serif}#dact #dgo{background:var(--navy);color:#fff}#dact #dwear{background:var(--yel)}
+</style>
+<section id="book" role="dialog" aria-label="도감" hidden>
+<div id="bhead"><h2>도감</h2><span id="bcount"></span><div id="bsort"><button data-s="t">최신순</button><button data-s="s">점수순</button></div><button id="bx">닫기</button></div>
+<div id="cards"></div>
+<div id="detail" hidden><div id="dhead"><button id="dback">목록으로</button></div><div id="dbody"><div id="dtop"></div><ul id="drv"></ul><ul id="dit"></ul></div>
+<div id="dact"><button id="ddel">지우기</button><button id="dgo">런웨이 보기</button><button id="dwear">입어 보기</button></div></div>
+</section>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs"></defs></svg>
+
+<script src="wardrobe.js"></script>
+<script src="scenes.js"></script>
+<script src="judges.js"></script>
+<script src="engine.js"></script>
+<script src="head.js"></script><script src="body.js"></script>
+<script src="motion.js"></script>
+<script src="audio.js"></script>
+<script src="room.js"></script>
+<script src="runway.js"></script>
+<script src="book.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
